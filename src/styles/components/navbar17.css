@@ -1,0 +1,783 @@
+/* ================================================================
+   navbar17 — Premium barber SaaS navigation
+   ================================================================ */
+
+/* ── Root element ─────────────────────────────────────────────── */
+
+.navbar17 {
+  --navbar17-z-header: 40;
+  --navbar17-z-header-mobile-open: 100;
+  /* Backdrop (fixed) sits under .navbar17__stack so chrome + panel always paint above */
+  --navbar17-z-backdrop-layer: 1;
+  --navbar17-z-stack-layer: 2;
+  /* Inside .navbar17__stack: bar must paint above fixed mobile panel */
+  --navbar17-z-chrome: 12;
+  --navbar17-z-panel: 6;
+  position: sticky;
+  top: 0;
+  z-index: var(--navbar17-z-header);
+}
+
+/* Entire header + chrome above page content and above fixed drawer/backdrop layers */
+.navbar17[data-mobile-open] {
+  z-index: var(--navbar17-z-header-mobile-open);
+  /* Ensure fixed sheet/backdrop are not clipped by any accidental overflow on header */
+  overflow: visible;
+}
+
+/*
+ * Blur lives only on .navbar17__bar. Mobile panel uses position:fixed + --navbar17-mobile-sheet-top
+ * so it stays viewport-anchored at any scroll position (not clipped by document flow).
+ */
+.navbar17__stack {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.navbar17__bar {
+  width: 100%;
+  position: relative;
+  z-index: var(--navbar17-z-chrome);
+  isolation: isolate;
+  transform: translateZ(0);
+  background: color-mix(in srgb, var(--bg) 96%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  transition:
+    background    240ms ease,
+    border-color  240ms ease,
+    box-shadow    240ms ease,
+    backdrop-filter 240ms ease;
+}
+
+/* Frosted-glass enhancement once the user scrolls past 10 px */
+.navbar17[data-scrolled] .navbar17__bar {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  border-bottom-color: var(--border);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--bg) 45%, transparent);
+}
+
+/* ── Wrap (3-column grid: brand | nav | right) ───────────────── */
+
+.navbar17__wrap {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: clamp(0.5rem, 1.5vw, 2rem);
+  min-height: 5rem;
+  padding-block: 0.25rem;
+  position: relative;
+  z-index: 3;
+}
+
+/* ── Brand / Logo ─────────────────────────────────────────────── */
+
+.navbar17__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  color: var(--fg);
+  text-decoration: none;
+  outline: none;
+}
+
+.navbar17__brand:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.navbar17__brand-img {
+  display: block;
+  flex-shrink: 0;
+  width: auto;
+  height: clamp(1.65rem, 2.8vw, 2.35rem);
+  max-width: min(12rem, 38vw);
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* ── Desktop navigation ───────────────────────────────────────── */
+
+.navbar17__desktop {
+  justify-self: center;
+}
+
+.navbar17__list {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.1rem, 0.3vw, 0.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navbar17__list > li,
+.navbar17__mobile-list > li {
+  max-width: none;
+}
+
+.navbar17__link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding-inline: clamp(0.6rem, 0.9vw, 0.9rem);
+  color: var(--muted);
+  font-size: 0.775rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.navbar17__link:hover {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.navbar17__link.is-active {
+  color: var(--fg);
+}
+
+.navbar17__link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Animated underline indicator — slides between active items */
+.navbar17__indicator {
+  position: absolute;
+  bottom: 0.3rem;
+  left: 0;
+  height: 2px;
+  width: 0;
+  opacity: 0;
+  background: var(--accent);
+  pointer-events: none;
+  transition:
+    transform  220ms ease,
+    width      220ms ease,
+    opacity    180ms ease;
+  will-change: transform, width;
+}
+
+/* ── Right column: desktop actions + mobile controls ─────────── */
+
+.navbar17__right {
+  display: flex;
+  align-items: center;
+}
+
+/* ── Desktop actions (cart + primary CTA) ─────────────────────── */
+
+.navbar17__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+/* Cart button — shared between desktop and mobile instances */
+.navbar17__cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 0.8rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.775rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color   160ms ease,
+    color          160ms ease,
+    background     160ms ease;
+  white-space: nowrap;
+}
+
+.navbar17__cart-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  color: var(--fg);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.navbar17__cart-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Cart icon — SVG matches stroke nav icons; desktop size only (.navbar17__mobile-link-icon overrides in sheet) */
+.navbar17__cart-btn__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: currentColor;
+}
+
+.navbar17__cart-btn__icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.navbar17__cart-btn__sheet-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-start;
+}
+
+/* Cart item count badge */
+.navbar17__cart-badge {
+  min-width: 1.3rem;
+  height: 1.3rem;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 0.15rem;
+  background: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.navbar17__cart-badge.is-empty {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+/* Primary conversion CTA — "Get the system" */
+.navbar17__cta-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 1.15rem;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.775rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 160ms ease;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+}
+
+.navbar17__cta-btn:hover {
+  background: var(--accent-hover);
+  color: #fff;
+  text-decoration: none;
+}
+
+.navbar17__cta-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ── Mobile controls (hamburger) ───────────────────────────────── */
+
+.navbar17__mobile-controls {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.navbar17__mobile-bar-cta {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  background: var(--accent);
+  border: 1px solid transparent;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 160ms ease;
+  border-radius: var(--radius-lg);
+}
+
+.navbar17__mobile-bar-cta:hover {
+  background: var(--accent-hover);
+  color: #fff;
+  text-decoration: none;
+}
+
+.navbar17__mobile-bar-cta:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Hamburger toggle button */
+.navbar17__toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--fg);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 160ms ease;
+}
+
+.navbar17__toggle:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.navbar17__toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.navbar17__toggle[aria-busy='true'] {
+  pointer-events: none;
+  cursor: progress;
+}
+
+/* 3-line hamburger — animates to × on open */
+.navbar17__toggle-icon,
+.navbar17__toggle-icon::before,
+.navbar17__toggle-icon::after {
+  display: block;
+  width: 1.1rem;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.navbar17__toggle-icon {
+  position: relative;
+}
+
+.navbar17__toggle-icon::before,
+.navbar17__toggle-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+
+.navbar17__toggle-icon::before { top: -0.34rem; }
+.navbar17__toggle-icon::after  { top:  0.34rem; }
+
+.navbar17__toggle[aria-expanded='true'] .navbar17__toggle-icon {
+  background: transparent;
+}
+
+.navbar17__toggle[aria-expanded='true'] .navbar17__toggle-icon::before {
+  transform: translateY(0.34rem) rotate(45deg);
+}
+
+.navbar17__toggle[aria-expanded='true'] .navbar17__toggle-icon::after {
+  transform: translateY(-0.34rem) rotate(-45deg);
+}
+
+/* Static × (e.g. cart drawer close) — same geometry as open-menu state */
+.navbar17__toggle--as-close .navbar17__toggle-icon {
+  background: transparent;
+}
+
+.navbar17__toggle--as-close .navbar17__toggle-icon::before {
+  transform: translateY(0.34rem) rotate(45deg);
+}
+
+.navbar17__toggle--as-close .navbar17__toggle-icon::after {
+  transform: translateY(-0.34rem) rotate(-45deg);
+}
+
+/* ── Mobile navigation: premium top-down sheet + backdrop ─────── */
+
+.navbar17__mobile-backdrop {
+  display: block;
+  position: fixed;
+  inset: unset;
+  top: var(--navbar17-mobile-sheet-top, 5.25rem);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  z-index: var(--navbar17-z-backdrop-layer);
+  /* Dark dim — matches black page, not a milky gray wash */
+  background: rgb(0 0 0 / 0.72);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 220ms ease,
+    visibility 0s linear 220ms;
+}
+
+.navbar17[data-mobile-open] .navbar17__mobile-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transition:
+    opacity 220ms ease,
+    visibility 0s linear 0s;
+}
+
+.navbar17__mobile {
+  position: fixed;
+  top: var(--navbar17-mobile-sheet-top, 5.25rem);
+  left: 0;
+  right: 0;
+  z-index: var(--navbar17-z-panel);
+  width: auto;
+  max-width: none;
+  height: auto;
+  min-height: min(18rem, 56dvh);
+  max-height: min(
+    76dvh,
+    calc(100dvh - var(--navbar17-mobile-sheet-top, 5.25rem))
+  );
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* Same foundation as page body — not lifted gray “card” */
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--border) 35%, transparent) inset,
+    0 20px 50px rgb(0 0 0 / 0.55);
+  padding: 0.35rem
+    max(0.82rem, env(safe-area-inset-right, 0px))
+    calc(0.88rem + env(safe-area-inset-bottom, 0px))
+    max(0.74rem, env(safe-area-inset-left, 0px));
+  overflow-x: hidden;
+  overflow-y: hidden;
+  transform: translate3d(0, -0.85rem, 0);
+  transform-origin: top center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  /* layout only — paint containment clipped the sheet against the viewport on some mobile engines */
+  contain: layout;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    visibility 0s linear 220ms;
+}
+
+.navbar17[data-mobile-open] .navbar17__mobile {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  /* Flush with bar bottom — no top border seam */
+  border-top: 0;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    visibility 0s linear 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar17__mobile-backdrop,
+  .navbar17__mobile,
+  .navbar17__mobile-list,
+  .navbar17__indicator,
+  .navbar17__toggle-icon,
+  .navbar17__toggle-icon::before,
+  .navbar17__toggle-icon::after {
+    transition-duration: 0.01ms;
+  }
+
+  .navbar17__mobile-backdrop {
+    transition-property: opacity, visibility;
+  }
+}
+
+.navbar17__mobile-list {
+  margin: 0;
+  padding: 0.25rem 0 0.35rem;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  /* body.navbar17-body-lock uses touch-action:none — keep list scrollable */
+  touch-action: pan-y;
+  transform: translate3d(0, -0.7rem, 0);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 210ms cubic-bezier(0.22, 1, 0.36, 1) 25ms,
+    opacity 160ms ease 25ms;
+}
+
+/* Hairline dividers between rows (incl. before cart) */
+.navbar17__mobile-list > li:not(:last-child) {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 42%, transparent);
+}
+
+.navbar17[data-mobile-open] .navbar17__mobile-list {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.navbar17__mobile-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  min-height: 3.1rem;
+  padding: 0.72rem 0.35rem 0.72rem 0.2rem;
+  margin-inline: -0.1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  border-left: 2px solid transparent;
+  transition:
+    color        160ms ease,
+    border-color 160ms ease,
+    background   160ms ease;
+}
+
+.navbar17__mobile-link-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--muted) 92%, var(--fg));
+  opacity: 0.92;
+}
+
+.navbar17__mobile-link-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.navbar17__mobile-link:hover {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  text-decoration: none;
+}
+
+.navbar17__mobile-link.is-active {
+  color: var(--fg);
+  border-left-color: color-mix(in srgb, var(--fg) 42%, transparent);
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+  font-weight: 650;
+}
+
+.navbar17__mobile-link:hover .navbar17__mobile-link-icon,
+.navbar17__mobile-link.is-active .navbar17__mobile-link-icon {
+  color: var(--fg);
+  opacity: 0.88;
+}
+
+.navbar17__mobile-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Mobile sheet: cart row — match .navbar17__mobile-link (icon + label + badge) */
+.navbar17__mobile-cart-item {
+  margin-top: 0.2rem;
+  padding-top: 0.35rem;
+  list-style: none;
+}
+
+@media (max-width: 63.99rem) {
+  .navbar17__cart-btn--mobile-list {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.72rem;
+    min-height: 3.1rem;
+    height: auto;
+    padding: 0.72rem 0.35rem 0.72rem 0.2rem;
+    margin-inline: -0.1rem;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    text-align: left;
+
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    border-left: 2px solid transparent;
+
+    transition:
+      color        160ms ease,
+      border-color 160ms ease,
+      background   160ms ease;
+  }
+
+  .navbar17__cart-btn--mobile-list:hover {
+    color: var(--fg);
+    background: color-mix(in srgb, var(--fg) 4%, transparent);
+  }
+
+  .navbar17__cart-btn--mobile-list:hover .navbar17__mobile-link-icon {
+    color: var(--fg);
+    opacity: 0.88;
+  }
+
+  .navbar17__cart-btn--mobile-list:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+}
+
+/* ── Utilities ────────────────────────────────────────────────── */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Responsive breakpoints ───────────────────────────────────── */
+
+@media (max-width: 63.99rem) {
+  /*
+   * Safe default before/without JS; overwritten by syncMobileMenuLayoutVars on :root.
+   * ~4.25rem min bar + vertical padding — avoids full-viewport sheet flash at 0px.
+   */
+  :root {
+    --navbar17-mobile-sheet-top: 5.25rem;
+  }
+
+  /*
+   * Pin the header as soon as scroll lock applies. overflow:hidden on body breaks
+   * position:sticky before the panel opens; fixed chrome avoids that flicker.
+   * Panel/backdrop still use .navbar17[data-mobile-open] for visibility only.
+   */
+  body.navbar17-body-lock > header.navbar17 {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: var(--navbar17-z-header-mobile-open);
+    overflow: visible;
+  }
+
+  .navbar17[data-mobile-open] .navbar17__bar {
+    touch-action: manipulation;
+  }
+
+  .navbar17__stack {
+    isolation: isolate;
+    z-index: var(--navbar17-z-stack-layer);
+  }
+
+  .navbar17__wrap {
+    position: relative;
+    min-height: 4.25rem;
+    gap: 0.6rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 0.35rem;
+  }
+
+  .navbar17__desktop,
+  .navbar17__actions {
+    display: none;
+  }
+
+  .navbar17__mobile-controls {
+    display: flex;
+    gap: 0.45rem;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .navbar17__mobile-bar-cta {
+    display: inline-flex;
+    min-height: 2.8rem;
+    font-size: 0.75rem;
+  }
+
+  .navbar17__brand {
+    min-width: 0;
+  }
+
+  .navbar17__brand-img {
+    height: clamp(1.65rem, 6.25vw, 2.15rem);
+    max-width: min(11rem, 54vw);
+  }
+}
+
+body.navbar17-body-lock {
+  overscroll-behavior: none;
+  overflow: hidden;
+  touch-action: none;
+  padding-top: var(--navbar17-open-chrome-pad, 0px);
+}
+
+@media (max-width: 26rem) {
+  .navbar17__mobile {
+    min-height: min(21rem, 58dvh);
+  }
+
+  .navbar17__mobile-controls {
+    gap: 0.35rem;
+  }
+
+  .navbar17__mobile-bar-cta {
+    padding-inline: 0.7rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+  }
+
+  .navbar17__toggle {
+    width: 2.65rem;
+  }
+}
+
+/* Desktop: off-canvas nodes are not used (avoids wrong state / focus) */
+@media (min-width: 64rem) {
+  .navbar17__mobile-backdrop,
+  .navbar17__mobile {
+    display: none;
+  }
+}

@@ -1,0 +1,75 @@
+/* 48rem @ 16px root = 768px — same band as booking.css admin mobile rules */
+@media (max-width: 48rem) {
+  /*
+   * Fixed mobile header offsets:
+   * - --admin-mobile-header-bar-h: actual fixed bar height
+   * - --admin-mobile-header-gap: visual breathing room below the bar
+   * - --admin-mobile-header-h: document-flow spacer (bar + gap)
+   * Sticky/fixed layers below the bar anchor to these tokens to avoid a transparent seam.
+   */
+  .admin-main-content {
+    --admin-mobile-header-inner-min: max(2.75rem, 3.5rem);
+    --admin-mobile-header-bar-h: calc(
+      env(safe-area-inset-top, 0px) + 1.2rem + var(--admin-mobile-header-inner-min) + 2px
+    );
+    --admin-mobile-header-gap: var(--space-sm);
+    --admin-mobile-header-h: calc(var(--admin-mobile-header-bar-h) + var(--admin-mobile-header-gap));
+    --admin-mobile-sticky-stack-top: var(--admin-mobile-header-bar-h);
+  }
+
+  .admin-main-content,
+  .booking-shell {
+    isolation: isolate;
+  }
+
+  .admin-timeline-barber-header,
+  .admin-timeline-scale,
+  .admin-timeline-terminal-header {
+    z-index: 30;
+  }
+
+  .admin-timeline-barber-header,
+  .admin-timeline-lane-label {
+    z-index: 28;
+  }
+
+  .admin-timeline-barber-header {
+    z-index: 31;
+  }
+
+  .admin-timeline-card--booking {
+    --timeline-card-time-font-size: 0.8rem;
+    --timeline-card-service-font-size: 0.72rem;
+    --timeline-card-client-font-size: 0.64rem;
+  }
+
+  /*
+   * Overlay + drawer track the *visual* viewport (see AdminLayout: --admin-mobile-vv-*). Pure CSS
+   * *vh/*lvh cannot match what the user sees under iOS Safari’s dynamic chrome the way flow
+   * content does when scrolled.
+   */
+  .admin-mobile-overlay {
+    z-index: 400;
+    inset: unset;
+    top: var(--admin-mobile-vv-top, 0px);
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: var(--admin-mobile-vv-h, 100dvh);
+    min-height: var(--admin-mobile-vv-h, 100dvh);
+  }
+
+  .admin-mobile-drawer {
+    top: var(--admin-mobile-vv-top, 0px);
+    left: max(0px, calc(100vw - var(--admin-mobile-drawer-width, 70vw)));
+    right: 0;
+    bottom: auto;
+    width: auto;
+    max-width: none;
+    box-sizing: border-box;
+    height: var(--admin-mobile-vv-h, 100dvh);
+    z-index: 410;
+    border-radius: 0;
+    max-height: none;
+  }
+}

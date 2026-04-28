@@ -1,0 +1,186 @@
+import type { APIRoute } from 'astro';
+import { fromZonedTime, formatInTimeZone } from 'date-fns-tz';
+import { ADMIN_BOOKING_HISTORY_PAGE_SIZE } from '../../../lib/admin/bookingHistoryPageSize';
+import { requireAdmin } from '../../../lib/admin/auth';
+import { prisma } from '../../../lib/db/client';
+import { BookingStatus, Prisma } from '@prisma/client';
+
+const ADMIN_TIMEZONE = 'Europe/London';
+
+
+function getLondonDayRange(date: string) {
+    const startAt = fromZonedTime(`${date}T00:00:00.000`, ADMIN_TIMEZONE);
+  return {
+    gte: startAt,
+    lt: new Date(startAt.getTime() + 24 * 60 * 60 * 1000)
+
+  };
+}
+function getTodayRangeInLondon() {
+  const todayInLondon = formatInTimeZone(new Date(), ADMIN_TIMEZONE, 'yyyy-MM-dd');
+  return getLondonDayRange(todayInLondon);
+}
+
+
+function withHistoricalServiceName<T extends { serviceNameAtBooking?: string | null; service?: { name?: string | null } | null }>(booking: T): T {
+  if (!booking.serviceNameAtBooking || !booking.service) return booking;
+  return { ...booking, service: { ...booking.service, name: booking.serviceNameAtBooking } };
+}
+const LEGACY_BOOKING_SELECT = {
+  id: true,
+  serviceId: true,
+  barberId: true,
+  fullName: true,
+  email: true,
+  phone: true,
+  clientId: true,
+  startAt: true,
+  endAt: true,
+  originalStartAt: true,
+  originalEndAt: true,
+  rescheduledAt: true,
+  status: true,
+  notes: true,
+  parentBookingId: true,
+  newBookingId: true,
+  confirmTokenHash: true,
+  confirmTokenExpiresAt: true,
+  manageTokenHash: true,
+  manageTokenExpiresAt: true,
+  paymentRequired: true,
+  depositAmountPence: true,
+  paymentStatus: true,
+  stripeCheckoutSessionId: true,
+  paidAt: true,
+  createdAt: true,
+  updatedAt: true,
+  barber: true,
+  service: true
+} satisfies Prisma.BookingSelect;
+
+function isMissingHistoricalColumnError(error: unknown) {
+  return error instanceof Prisma.PrismaClientKnownRequestError
+    && error.code === 'P2022'
+    && String(error.meta?.column ?? '').includes('Booking.serviceNameAtBooking');
+}
+
+async function findBookingsWithFallback(args: Prisma.BookingFindManyArgs) {
+  try {
+    return await prisma.booking.findMany(args);
+  } catch (error) {
+    if (!isMissingHistoricalColumnError(error)) throw error;
+    const { include, ...rest } = args;
+    return prisma.booking.findMany({
+      ...rest,
+      select: LEGACY_BOOKING_SELECT
+    });
+  }
+}
+
+
+
+export const GET: APIRoute = async (ctx) => {
+  const unauthorized = requireAdmin(ctx); if (unauthorized) return unauthorized;
+  const view = ctx.url.searchParams.get('view');
+
+  if (view === 'history') {
+    const barberId = ctx.url.searchParams.get('barberId');
+    const from = ctx.url.searchParams.get('from');
+    const to = ctx.url.searchParams.get('to');
+    const searchQ = ctx.url.searchParams.get('q')?.trim();
+    const limit = Math.min(
+      Math.max(
+        Number(ctx.url.searchParams.get('limit') || ADMIN_BOOKING_HISTORY_PAGE_SIZE),
+        1
+      ),
+      100
+    );
+    const cursor = ctx.url.searchParams.get('cursor');
+    const [cursorStartAt, cursorId] = cursor ? cursor.split('|') : [null, null];
+    const startAtFilter = from && to
+      ? { gte: getLondonDayRange(from).gte, lt: getLondonDayRange(to).lt }
+
+      : undefined;
+
+    const andConditions: Prisma.BookingWhereInput[] = [];
+    if (barberId && barberId !== 'all') andConditions.push({ barberId });
+    if (startAtFilter) andConditions.push({ startAt: startAtFilter });
+    if (cursorStartAt && cursorId) {
+      andConditions.push({
+        OR: [
+          { startAt: { lt: new Date(cursorStartAt) } },
+          { startAt: new Date(cursorStartAt), id: { lt: cursorId } }
+        ]
+      });
+    }
+    if (searchQ) {
+      andConditions.push({
+        OR: [
+          { fullName: { contains: searchQ, mode: 'insensitive' } },
+          { email: { contains: searchQ, mode: 'insensitive' } },
+          { phone: { contains: searchQ, mode: 'insensitive' } },
+          { id: { contains: searchQ, mode: 'insensitive' } },
+          { notes: { contains: searchQ, mode: 'insensitive' } },
+          { barber: { name: { contains: searchQ, mode: 'insensitive' } } },
+          { service: { name: { contains: searchQ, mode: 'insensitive' } } }
+        ]
+      });
+    }
+
+    const bookings = await findBookingsWithFallback({
+      where: andConditions.length ? { AND: andConditions } : {},
+      include: { barber: true, service: true },
+      orderBy: [{ startAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1
+    });
+
+    const hasMore = bookings.length > limit;
+    const page = hasMore ? bookings.slice(0, limit) : bookings;
+    const nextCursor = hasMore
+      ? `${page[page.length - 1]?.startAt.toISOString() ?? ''}|${page[page.length - 1]?.id ?? ''}`
+      : null;
+
+    return new Response(JSON.stringify({ bookings: page.map(withHistoricalServiceName), hasMore, cursor: nextCursor }));
+  }
+  if (view === 'stats') {
+    const barberId = ctx.url.searchParams.get('barberId');
+    if (!barberId) {
+      return new Response(JSON.stringify({ error: 'Missing barberId.' }), { status: 400 });
+    }
+
+    const totalBookingsServed = await prisma.booking.count({
+      where: {
+        barberId,
+        status: { in: [BookingStatus.CONFIRMED, BookingStatus.EXPIRED, BookingStatus.RESCHEDULED] }
+      }
+    });
+
+    return new Response(JSON.stringify({ totalBookingsServed }));
+  }
+
+
+
+  const q = ctx.url.searchParams.get('q');
+  const status = ctx.url.searchParams.get('status');
+  const date = ctx.url.searchParams.get('date');
+  const range = ctx.url.searchParams.get('range');
+
+  const startAtRange = range === 'today'
+    ? getTodayRangeInLondon()
+    : date
+      ? getLondonDayRange(date)
+
+      : undefined;
+
+  const bookings = await findBookingsWithFallback({
+    where: {
+      status: status || undefined,
+      OR: q ? [{ fullName: { contains: q, mode: 'insensitive' } }, { email: { contains: q, mode: 'insensitive' } }] : undefined,
+      startAt: startAtRange
+    },
+    include: { barber: true, service: true },
+    orderBy: { startAt: 'asc' }
+  });
+
+  return new Response(JSON.stringify({ bookings: bookings.map(withHistoricalServiceName) }));
+};

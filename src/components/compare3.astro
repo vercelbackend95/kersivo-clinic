@@ -1,0 +1,118 @@
+---
+const comparisonRows = [
+  {
+    title: 'Bookings',
+    kersivo: 'Self-book on your URL. £0 booking fees from us.',
+    alternatives: 'Apps that tax every chair—or own the client, not you.',
+  },
+  {
+    title: 'Retail',
+    kersivo: 'Buy-and-collect on the same site. No shop cut from us.',
+    alternatives: 'No store—or a separate stack that skims again.',
+  },
+  {
+    title: 'Team',
+    kersivo: 'Add barbers & services freely. One admin stays in sync.',
+    alternatives: 'Seat caps, rigid plans, spreadsheet + DM chaos.',
+  },
+  {
+    title: 'Operations',
+    kersivo: 'Bookings, orders, reports—one dashboard.',
+    alternatives: 'Split tools. Nobody sees the whole day.',
+  },
+  {
+    title: 'Brand',
+    kersivo: 'Your site, your look—not a rented profile.',
+    alternatives: 'Generic templates. Traffic that isn’t really yours.',
+  },
+  {
+    title: 'Go-live',
+    kersivo: '~14 days to a full launch—booking, retail pickup & admin together.',
+    alternatives: 'Long agency loops—or a slick site with booking still “later.”',
+  },
+];
+---
+
+<section id="system" class="compare3-block" aria-label="Comparison">
+  <div class="container">
+    <div class="compare3-block__header">
+      <span class="compare3-block__badge">WHY IT WORKS BETTER</span>
+      <h2>ONE STACK. YOUR DOMAIN. YOUR MARGIN.</h2>
+      <p>
+        One connected stack on your domain. The usual mix splits booking, retail, and admin across apps and sites that
+        tax you again—or park clients where you don&apos;t own the relationship.
+      </p>
+    </div>
+
+    <div class="compare3-block__table-wrap">
+      <div class="compare3-block__grid" role="table" aria-label="Comparison table">
+        <div class="compare3-block__item compare3-block__brand compare3-block__brand--highlight" role="columnheader">
+          <img
+            class="compare3-block__logo compare3-block__logo--kersivo"
+            src="/images/logo-kersivo.png"
+            alt="Kersivo"
+            width="160"
+            height="40"
+            loading="lazy"
+            decoding="async"
+          />
+          <p class="compare3-block__brand-copy">Booking · retail pickup · one admin</p>
+        </div>
+        <div class="compare3-block__item compare3-block__brand" role="columnheader">
+          <span class="compare3-block__logo compare3-block__logo--alt" aria-hidden="true">
+            <svg
+              class="compare3-block__logo-svg"
+              viewBox="0 0 32 32"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              focusable="false"
+            >
+              <!-- Apps · template page · tools (reads at 32×32) -->
+              <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Apps: compact 2×2 -->
+                <rect x="2.15" y="11.35" width="2.45" height="2.45" rx="0.45" />
+                <rect x="5.35" y="11.35" width="2.45" height="2.45" rx="0.45" />
+                <rect x="2.15" y="14.55" width="2.45" height="2.45" rx="0.45" />
+                <rect x="5.35" y="14.55" width="2.45" height="2.45" rx="0.45" />
+                <!-- Template: page + folded corner + two lines -->
+                <rect x="11.35" y="11.1" width="7.05" height="9.45" rx="0.75" />
+                <path d="M16.85 11.1v2.1h2.15" />
+                <path d="M13.15 16.15h4.4M13.15 17.95h5.1" />
+                <!-- Tools: small settings / gear -->
+                <g transform="translate(26.35 16)">
+                  <circle r="1.75" />
+                  <line x1="0" y1="-2.15" x2="0" y2="-3.95" />
+                  <line x1="0" y1="2.15" x2="0" y2="3.95" />
+                  <line x1="-2.15" y1="0" x2="-3.95" y2="0" />
+                  <line x1="2.15" y1="0" x2="3.95" y2="0" />
+                  <line x1="-1.52" y1="-1.52" x2="-2.8" y2="-2.8" />
+                  <line x1="1.52" y1="-1.52" x2="2.8" y2="-2.8" />
+                  <line x1="-1.52" y1="1.52" x2="-2.8" y2="2.8" />
+                  <line x1="1.52" y1="1.52" x2="2.8" y2="2.8" />
+                </g>
+              </g>
+            </svg>
+          </span>
+          <p class="compare3-block__brand-title">Typical mix</p>
+          <p class="compare3-block__brand-copy">Apps · templates · extra tools</p>
+        </div>
+        {
+          comparisonRows.map((row) => (
+            <>
+              <div class="compare3-block__item compare3-block__value compare3-block__value--featured">
+                <span class="compare3-block__row-title">{row.title}</span>
+                <span class="compare3-block__status compare3-block__status--ok">✓</span>
+                <span>{row.kersivo}</span>
+              </div>
+              <div class="compare3-block__item compare3-block__value">
+                <span class="compare3-block__row-title">{row.title}</span>
+                <span class="compare3-block__status compare3-block__status--bad">−</span>
+                <span>{row.alternatives}</span>
+              </div>
+            </>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

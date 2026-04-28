@@ -1,0 +1,81 @@
+.admin-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  margin-bottom: var(--space-lg);
+  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+}
+
+.admin-section-header-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-section-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.admin-section-header-title {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(1.125rem, 2.5vw, 1.375rem);
+  line-height: 1.3;
+  margin: 0;
+  color: var(--fg);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.admin-section-header-desc {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--muted);
+  max-width: 48ch;
+  margin: var(--space-2xs) 0 0;
+  line-height: var(--line-body);
+}
+
+.admin-section-header-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+@media (max-width: 48rem) {
+  .admin-section-header {
+    gap: var(--space-sm);
+    /* Tighter top rhythm under mobile chrome; keep bottom separation toward content */
+    padding-block: var(--space-xs) var(--space-sm);
+  }
+
+  .admin-section-header-actions {
+    width: 100%;
+  }
+
+  .admin-section-header-actions > * {
+    width: 100%;
+  }
+
+  /*
+   * Admin mobile: .booking-shell is a grid with gap (--booking-space-3). The section header also
+   * used margin-bottom --space-lg, which stacked with row-gap into a large void under the header.
+   * Cancel one row-gap so the next shell row sits flush under the header border; other rows keep gap.
+   */
+  .admin-page-wrap .booking-shell > .admin-section-header {
+    margin-bottom: calc(-1 * var(--booking-space-3, 1.35rem));
+  }
+}
+
+@media (min-width: 48.0625rem) {
+  .admin-section-header {
+    padding-inline-start: 5px;
+  }
+}
